@@ -1,0 +1,56 @@
+# ============================================================
+# Chrome profile registry (TEMPLATE)
+# Copy to config/chrome_profiles.yaml and fill in your values.
+# Declares WHICH browser profile owns WHICH apps, so capture always
+# runs on the correct, isolated debug instance. config/chrome_profiles.yaml
+# is git-ignored.
+#
+# Model: each work profile runs as its OWN browser instance with a dedicated
+# --user-data-dir and --remote-debugging-port. The monitor attaches over CDP.
+# Your personal profile should be marked debug:false and is never touched.
+# ============================================================
+
+profiles:
+
+  # ---- Personal — never launched/attached/scraped ----
+  personal:
+    display_name: "Personal"
+    purpose: "Personal use only."
+    debug: false
+    apps: {}
+
+  # ---- A work profile ----
+  work:
+    display_name: "Work"
+    purpose: "Work meetings + chat + email."
+    debug: true
+    debug_port: 9222                      # unique per profile
+    user_data_dir: "~/.knowledge-capture/browser/work-debug"
+    # Optional script that launches this debug browser instance if it's down:
+    launch_script: "~/.knowledge-capture/bin/launch-work-browser.sh"
+    apps:
+      teams:
+        url: "https://teams.microsoft.com/v2/"
+        capabilities: [calls, chat]
+        is_primary_for: [calls]
+        watch: continuous
+        # Markers that indicate a signed-out/degraded session (optional):
+        signed_out_markers:
+          - "We need you to sign in again"
+      outlook:
+        url: "https://outlook.office.com/mail/"
+        capabilities: [email]
+        is_primary_for: [email]
+        watch: continuous
+
+  # ---- A second work profile (optional) ----
+  # work2:
+  #   display_name: "Work 2"
+  #   debug: true
+  #   debug_port: 9223
+  #   user_data_dir: "~/.knowledge-capture/browser/work2-debug"
+  #   apps:
+  #     teams:
+  #       url: "https://teams.microsoft.com/v2/"
+  #       capabilities: [chat]
+  #       watch: continuous

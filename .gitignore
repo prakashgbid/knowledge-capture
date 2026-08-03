@@ -1,0 +1,74 @@
+# ============================================================
+# Knowledge Capture — .gitignore
+# HARD RULE: no captured content, no databases, no secrets,
+# no machine/organisation/person-specific config in the repo.
+# ============================================================
+
+# --- Local config with real values (only *.example.* is committed) ---
+config/config.yaml
+config/*.local.yaml
+config/chrome_profiles.yaml
+config/**/*.secret.*
+.env
+.env.*
+!.env.example
+
+# --- Secrets / credentials ---
+*.pem
+*.key
+id_rsa*
+.netrc
+**/credentials*
+**/*secret*
+**/*token*
+**/.jira_config
+**/.confluence_config
+
+# --- Captured knowledge / data (never commit) ---
+data/
+!data/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+chroma/
+**/live_transcripts/
+**/transcripts/
+**/em_chat/
+**/documents/
+**/briefings/
+*.ndjson
+*.jsonl
+
+# --- Runtime / logs / scratch ---
+logs/
+*.log
+bridge/
+kt/
+tmp/
+_tmp*/
+_retired*/
+_evacuated*/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# --- Node / dashboard build ---
+node_modules/
+**/dist/assets/
+*.local
+
+# --- OS / editor ---
+.DS_Store
+.idea/
+.vscode/
+*.swp

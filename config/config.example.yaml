@@ -1,0 +1,93 @@
+# ============================================================
+# Knowledge Capture — main configuration (TEMPLATE)
+# Copy to config/config.yaml and fill in your values.
+# config/config.yaml is git-ignored. Secrets go in .env, not here.
+# ============================================================
+
+# --- Who "you" are (used to attribute/自-filter your own messages) ---
+identity:
+  display_name: "Your Name"
+  # Any name fragments/emails/aliases that identify you across sources.
+  aliases: ["Your Name", "yourhandle"]
+  emails: ["you@example.com"]
+
+# --- Where data lives on this machine (all git-ignored) ---
+storage:
+  data_dir: "~/.knowledge-capture/data"        # SQLite DBs, transcripts, indexes
+  logs_dir: "~/.knowledge-capture/logs"
+  # Bridge/queue dir for the optional local command executor (if used)
+  bridge_dir: "~/.knowledge-capture/bridge"
+
+# --- Local LLM (Ollama) ---
+llm:
+  provider: "ollama"
+  host: "http://127.0.0.1:11434"
+  model: "llama3:8b"            # any model you've pulled
+  embed_model: "nomic-embed-text"
+  request_timeout_sec: 60
+
+# --- Ask / API server ---
+server:
+  host: "127.0.0.1"
+  port: 8099
+
+# --- Meeting capture (see config/chrome_profiles.yaml for profiles) ---
+capture:
+  enabled: true
+  chrome_profiles_file: "config/chrome_profiles.yaml"
+  # How often the monitor polls the browser (seconds)
+  poll_interval_sec: 3
+  # Hard timeout on any single CDP evaluate call (prevents stalls)
+  cdp_eval_timeout_sec: 8
+
+# --- Scheduling (optional background loops) ---
+scheduling:
+  incremental_refresh_min: 5     # re-index new content every N minutes
+  briefing_cron: "0 8 * * 1-5"   # weekday morning briefing (cron)
+
+# --- Integrations -----------------------------------------------------------
+# Each integration is opt-in (enabled: false by default). Endpoints and paths
+# are yours to supply; secrets/tokens are referenced from .env by name.
+integrations:
+
+  email:
+    enabled: false
+    provider: "outlook_web"      # collector id under src/collectors
+    # Email is captured via the browser session of the profile below.
+    profile: "work"
+
+  chat:
+    enabled: false
+    provider: "teams_web"
+    profiles: ["work"]           # one or more chrome profiles to sweep
+
+  git:
+    enabled: false
+    repos: []                    # local repo paths to mine commit history from
+    # e.g. ["~/code/project-a", "~/code/project-b"]
+
+  bitbucket:
+    enabled: false
+    base_url: "https://bitbucket.example.com"
+    project: "PROJECT"
+    repo: "repo-name"
+    # token read from .env as BITBUCKET_TOKEN
+
+  jira:
+    enabled: false
+    base_url: "https://your-org.atlassian.net"
+    # credentials file path (chmod 600, outside any synced folder); or use .env
+    creds_file: "~/.knowledge-capture/secrets/jira.json"
+
+  confluence:
+    enabled: false
+    base_url: "https://your-org.atlassian.net/wiki"
+    space: "SPACE"
+    creds_file: "~/.knowledge-capture/secrets/confluence.json"
+
+  filesystem:
+    enabled: false
+    watch_dirs: []               # folders to ingest documents from
+
+# To add a new integration: implement a collector (src/collectors/base_collector.py)
+# and add a block here. See docs/INTEGRATIONS.md.
